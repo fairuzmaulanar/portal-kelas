@@ -1,0 +1,1 @@
+try{var t=JSON.parse(localStorage.getItem('pk1:tema')||'"gelap"');if(t==='sistem')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'terang':'gelap';document.documentElement.setAttribute('data-theme',t==='terang'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}
