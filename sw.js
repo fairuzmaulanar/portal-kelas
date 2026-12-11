@@ -1,6 +1,6 @@
 /* Service worker PortalKelas — shell offline. Tidak pernah menyentuh API Apps Script / lintas-origin. */
-var CACHE = 'pk-24e7ad59';
-var SHELL = ['./', './index.html', './js/app.js?v=24e7ad59', './js/tema.js?v=24e7ad59', './css/style.css?v=24e7ad59', './manifest.json', './icon-192.png', './icon-512.png'];
+var CACHE = 'pk-ad3abcc3';
+var SHELL = ['./', './index.html', './js/app.js?v=ad3abcc3', './js/tema.js?v=ad3abcc3', './css/style.css?v=ad3abcc3', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('pk-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

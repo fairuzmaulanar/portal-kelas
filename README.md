@@ -4,7 +4,7 @@ Folder ini adalah **root repository** GitHub Pages: jalankan `git init` di sini 
 
 ```
 index.html        halaman tunggal (SPA, tanpa reload) + Content-Security-Policy
-css/style.css     tampilan (tema gelap bawaan + tema terang)
+css/style.css     tampilan (tema terang bawaan + tema gelap)
 js/config.js      ← ISI GAS_URL (URL Web App /exec). Satu-satunya isian; jangan taruh token/rahasia.
 js/tema.js        menerapkan tema sebelum halaman digambar
 js/app.js         logika aplikasi (fetch REST ke Apps Script), diminifikasi

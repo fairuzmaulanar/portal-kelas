@@ -139,13 +139,18 @@ Membuat token: <https://github.com/settings/tokens> → *Generate new token (cla
 7. Ganti 2 kelas contoh di **Produk** dan **Kurikulum** dengan kelas Anda.
 
 ### Mencoba dengan data contoh (opsional)
-Agar dasbor, laporan, transaksi, dan CRM bisa dicoba sebelum ada pembeli sungguhan:
-1. Di Apps Script pilih fungsi **`isiDataContoh`** → **▶ Jalankan**. Fungsi ini membuat 20 member fiktif (email `@contoh.test`, WA `0810…`), transaksi berbagai status (lunas, perlu verifikasi, menunggu bayar, ditolak, kedaluwarsa), akses, progres belajar, label CRM otomatis, catatan, dan riwayat notifikasi.
+Agar katalog terlihat penuh dan dasbor, laporan, transaksi, serta CRM bisa dicoba sebelum ada pembeli sungguhan:
+1. Di Apps Script pilih fungsi **`isiDataContoh`** → **▶ Jalankan** (±30–60 detik). Fungsi ini membuat:
+   - **12 kelas contoh** di 7 kategori (Desain, Pemrograman, Data, Produktivitas, Pemasaran Digital, Bisnis, Konten & Video), lengkap dengan modul, materi, harga, dan instruktur fiktif. Slug-nya berakhiran `-contoh`. Kelas ini tampil di katalog, tetapi **tidak bisa dibeli**: server menolak checkout-nya dengan pesan "Ini kelas contoh…".
+   - **120 member fiktif** (email `@contoh.test`, WA `0810…`) yang mendaftar tersebar ±7 bulan ke belakang, dengan transaksi berbagai status (lunas, perlu verifikasi, menunggu bayar, ditolak, kedaluwarsa), akses, progres belajar, alumni, label CRM otomatis, catatan, dan riwayat notifikasi.
 2. Log eksekusi menampilkan **akun member contoh** (email + sandi, hanya tampil sekali) untuk mencoba tampilan member: 2 kelas, satu sudah tuntas dengan sertifikat.
 3. Tidak ada WhatsApp/email yang pernah dikirim ke data contoh, termasuk saat Anda memverifikasi order contoh atau mengirim broadcast.
-4. **Sebelum dipakai sungguhan**, jalankan **`hapusDataContoh`**. Semua data contoh (termasuk gambar bukti transfer contoh di Drive) dihapus; kelas, pengaturan, dan akun pengelola tidak disentuh.
+4. **Sebelum dipakai sungguhan**, jalankan **`hapusDataContoh`**. Semua data contoh dihapus, termasuk ke-12 kelas contoh beserta modul & materinya, gambar bukti transfer contoh, dan folder Drive kelas contoh (masuk Sampah). Kelas asli, pengaturan, dan akun pengelola tidak disentuh.
+5. Ingin mempertahankan salah satu kelas contoh? Di **Produk Kelas** ubah slug-nya (hapus akhiran `-contoh`) dan ganti materinya. Kelas itu lalu bisa dibeli dan tidak ikut terhapus.
 
-Fungsi ini butuh `Notifikasi.gs` dan `Sistem.gs` versi 7 Desember 2026 atau lebih baru. Bila backend Anda dipasang sebelumnya, tempel ulang kedua berkas itu, lalu **Deploy → Manage deployments → ✏️ → New version → Deploy**.
+Sudah pernah menjalankan `isiDataContoh` versi lama (20 member)? Jalankan **`hapusDataContoh`** dulu, baru **`isiDataContoh`**.
+
+Fungsi ini butuh `Kode.gs`, `Sistem.gs`, dan `CRM.gs` versi 11 Desember 2026 (v2.2.1), serta `Notifikasi.gs` versi 7 Desember 2026 atau lebih baru. Bila backend Anda lebih lama, tempel ulang berkas itu, lalu **Deploy → Manage deployments → ✏️ → New version → Deploy**. Tes koneksi (`?action=ping`) akan menampilkan `"versi":"2.2.1"`.
 
 ### Pasang di HP (PWA)
 Buka situs di **Chrome Android** → tombol **Pasang** di bilah atas, atau menu ⋮ → **Instal aplikasi / Tambahkan ke layar utama**. Di iPhone (Safari): **Bagikan → Tambahkan ke Layar Utama**.
@@ -160,6 +165,7 @@ Buka situs di **Chrome Android** → tombol **Pasang** di bilah atas, atau menu 
 | Frontend | Ganti file di folder `portal-kelas` (kecuali `js/config.js`), lalu `git add .` → `git commit -m "Update"` → `git push` |
 | HP masih menampilkan versi lama | Tutup-buka aplikasi sekali lagi; di laptop tekan **Ctrl+Shift+R** |
 | **Pembaruan tampilan v2.2 (10 Des 2026)** | Hanya frontend yang berubah: salin isi `portal-kelas.zip` ke folder repo Anda **kecuali `js/config.js`**, lalu `git add .` → `git commit -m "Tampilan v2.2"` → `git push`. Backend tidak perlu ditempel ulang |
+| **v2.2.1 (11 Des 2026): kelas & member contoh lebih banyak** | Backend: tempel ulang `Kode.gs`, `Sistem.gs`, `CRM.gs` → New version → Deploy. Frontend: salin isi `portal-kelas.zip` (kecuali `js/config.js`) → `git add .` → `git commit -m "v2.2.1"` → `git push`. Lalu jalankan `hapusDataContoh` (bila pernah mengisi data contoh) dan `isiDataContoh` |
 
 Kolom & templat baru dibuat **otomatis** pada permintaan pertama setelah deploy (sekali per versi). Service worker hanya menyimpan cache tampilan; data dari Apps Script tidak pernah di-cache olehnya.
 
@@ -257,12 +263,13 @@ Untuk aksi yang perlu server, tombol langsung menampilkan status memproses dan k
 | Frontend terpisah, REST murni, CORS aman | E2E: `fetch` POST `text/plain`, CSP aktif; lint: tanpa HtmlService | ✅ |
 | Bisa diinstal di HP | E2E: manifest, ikon, service worker | ✅ (instal nyata perlu HTTPS GitHub Pages) |
 
-Total uji otomatis: **295** — 88 backend (termasuk data contoh: tanpa pesan terkirim, terhapus bersih), 8 kode QR (dipindai OpenCV), 108 E2E antarmuka, 15 E2E PWA, 76 E2E versi 2.1–2.2 (XSS tanpa & dengan CSP, paginasi server, watermark, QR sertifikat, Turnstile, latensi 2 dtk, aksesibilitas). Semuanya lulus.
+Total uji otomatis: **299** — 92 backend (termasuk data contoh: 12 kelas + 120 member, checkout kelas contoh ditolak, tanpa pesan terkirim, terhapus bersih), 8 kode QR (dipindai OpenCV), 108 E2E antarmuka, 15 E2E PWA, 76 E2E versi 2.1–2.2 (XSS tanpa & dengan CSP, paginasi server, watermark, QR sertifikat, Turnstile, latensi 2 dtk, aksesibilitas). Semuanya lulus.
 **Hanya dapat diuji di akun Anda**: Apps Script sungguhan (`ujiAsap()`), pengiriman Fonnte/email nyata, dan instal di HP.
 
 ## Batasan yang perlu diketahui
 
 - Tampilan v2.2 "Kertas & Tinta Hijau": bawaan terang & hangat. Mode gelap tersedia lewat tombol 🌙 di bilah atas atau Profil → Tampilan. Judul besar beranda diatur di Pengaturan → Umum → Judul beranda (tagline).
+- v2.2.1: beranda tamu menampilkan paling banyak 2 baris kelas (8 kartu di laptop lebar, 6 di tablet, 4 di HP) dengan tombol **Lihat semua N kelas**; filter kategori dan pencarian selalu menampilkan semua hasil.
 - Database tetap Google Sheets: nyaman sampai ratusan member aktif. Bila Pengaturan → Sistem menunjukkan sel > 70% atau "Sistem sedang sibuk" sering muncul, saatnya pindah ke Supabase/Firebase.
 - Pembayaran tetap transfer manual + verifikasi admin (dengan kode unik). Payment gateway dapat ditambahkan kemudian.
 - Batas unggah: bukti bayar ≤ 3 MB, materi ≤ 8 MB.
