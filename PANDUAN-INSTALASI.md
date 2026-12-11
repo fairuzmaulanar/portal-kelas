@@ -138,6 +138,15 @@ Membuat token: <https://github.com/settings/tokens> → *Generate new token (cla
    - Tekan **Ukur sekarang** pada *Diagnostik kecepatan* untuk melihat waktu nyata ke server.
 7. Ganti 2 kelas contoh di **Produk** dan **Kurikulum** dengan kelas Anda.
 
+### Mencoba dengan data contoh (opsional)
+Agar dasbor, laporan, transaksi, dan CRM bisa dicoba sebelum ada pembeli sungguhan:
+1. Di Apps Script pilih fungsi **`isiDataContoh`** → **▶ Jalankan**. Fungsi ini membuat 20 member fiktif (email `@contoh.test`, WA `0810…`), transaksi berbagai status (lunas, perlu verifikasi, menunggu bayar, ditolak, kedaluwarsa), akses, progres belajar, label CRM otomatis, catatan, dan riwayat notifikasi.
+2. Log eksekusi menampilkan **akun member contoh** (email + sandi, hanya tampil sekali) untuk mencoba tampilan member: 2 kelas, satu sudah tuntas dengan sertifikat.
+3. Tidak ada WhatsApp/email yang pernah dikirim ke data contoh, termasuk saat Anda memverifikasi order contoh atau mengirim broadcast.
+4. **Sebelum dipakai sungguhan**, jalankan **`hapusDataContoh`**. Semua data contoh (termasuk gambar bukti transfer contoh di Drive) dihapus; kelas, pengaturan, dan akun pengelola tidak disentuh.
+
+Fungsi ini butuh `Notifikasi.gs` dan `Sistem.gs` versi 7 Desember 2026 atau lebih baru. Bila backend Anda dipasang sebelumnya, tempel ulang kedua berkas itu, lalu **Deploy → Manage deployments → ✏️ → New version → Deploy**.
+
 ### Pasang di HP (PWA)
 Buka situs di **Chrome Android** → tombol **Pasang** di bilah atas, atau menu ⋮ → **Instal aplikasi / Tambahkan ke layar utama**. Di iPhone (Safari): **Bagikan → Tambahkan ke Layar Utama**.
 
@@ -150,6 +159,7 @@ Buka situs di **Chrome Android** → tombol **Pasang** di bilah atas, atau menu 
 | Kode backend (`.gs`) | Tempel ulang → **Deploy → Manage deployments → ✏️ → New version → Deploy** |
 | Frontend | Ganti file di folder `portal-kelas` (kecuali `js/config.js`), lalu `git add .` → `git commit -m "Update"` → `git push` |
 | HP masih menampilkan versi lama | Tutup-buka aplikasi sekali lagi; di laptop tekan **Ctrl+Shift+R** |
+| **Pembaruan tampilan v2.2 (10 Des 2026)** | Hanya frontend yang berubah: salin isi `portal-kelas.zip` ke folder repo Anda **kecuali `js/config.js`**, lalu `git add .` → `git commit -m "Tampilan v2.2"` → `git push`. Backend tidak perlu ditempel ulang |
 
 Kolom & templat baru dibuat **otomatis** pada permintaan pertama setelah deploy (sekali per versi). Service worker hanya menyimpan cache tampilan; data dari Apps Script tidak pernah di-cache olehnya.
 
@@ -187,7 +197,7 @@ Yang **tidak** berubah: data, URL `/exec`, sesi yang sedang aktif. Sandi lama te
 - **Content-Security-Policy** ketat: skrip hanya dari situs sendiri (+ Turnstile), tanpa skrip inline, tanpa `eval`; koneksi hanya ke Apps Script. URL dinamis disaring dari `javascript:`.
 - **Video**: watermark nama & email member bergerak di atas video, layar penuh bawaan YouTube/Drive dimatikan (layar penuh lewat tombol aplikasi agar watermark ikut). Ini mencegah, tidak menutup total — tautan YouTube *unlisted* tetap bisa disalin oleh orang yang teknis.
 - **QR sertifikat** dibuat di peramban (tanpa layanan pihak ketiga, bekerja offline).
-- Fungsi darurat di editor: `resetAksesDarurat()`, `rotasiSecretSesi()`, `ukurHash()`.
+- Fungsi darurat di editor: `resetAksesDarurat()`, `rotasiSecretSesi()`, `ukurHash()`. Fungsi bantu: `ujiAsap()`, `isiDataContoh()`, `hapusDataContoh()`.
 - Batasi siapa yang punya hak **Editor** pada proyek Apps Script: editor dapat membaca Script Properties.
 
 ## Kecepatan — angka jujur
@@ -247,12 +257,12 @@ Untuk aksi yang perlu server, tombol langsung menampilkan status memproses dan k
 | Frontend terpisah, REST murni, CORS aman | E2E: `fetch` POST `text/plain`, CSP aktif; lint: tanpa HtmlService | ✅ |
 | Bisa diinstal di HP | E2E: manifest, ikon, service worker | ✅ (instal nyata perlu HTTPS GitHub Pages) |
 
-Total uji otomatis: **283** — 77 backend, 8 kode QR (dipindai OpenCV), 108 E2E antarmuka, 15 E2E PWA, 75 E2E versi 2.1 (XSS tanpa & dengan CSP, paginasi server, watermark, QR sertifikat, Turnstile, latensi 2 dtk, aksesibilitas). Semuanya lulus.
+Total uji otomatis: **295** — 88 backend (termasuk data contoh: tanpa pesan terkirim, terhapus bersih), 8 kode QR (dipindai OpenCV), 108 E2E antarmuka, 15 E2E PWA, 76 E2E versi 2.1–2.2 (XSS tanpa & dengan CSP, paginasi server, watermark, QR sertifikat, Turnstile, latensi 2 dtk, aksesibilitas). Semuanya lulus.
 **Hanya dapat diuji di akun Anda**: Apps Script sungguhan (`ujiAsap()`), pengiriman Fonnte/email nyata, dan instal di HP.
 
 ## Batasan yang perlu diketahui
 
-- Tema bawaan hijau gelap mengikuti **referensi UI** Anda (bukan ungu/terang PRD §7). Mode terang tersedia lewat tombol ☀ di bilah atas atau Profil → Tampilan.
+- Tampilan v2.2 "Kertas & Tinta Hijau": bawaan terang & hangat. Mode gelap tersedia lewat tombol 🌙 di bilah atas atau Profil → Tampilan. Judul besar beranda diatur di Pengaturan → Umum → Judul beranda (tagline).
 - Database tetap Google Sheets: nyaman sampai ratusan member aktif. Bila Pengaturan → Sistem menunjukkan sel > 70% atau "Sistem sedang sibuk" sering muncul, saatnya pindah ke Supabase/Firebase.
 - Pembayaran tetap transfer manual + verifikasi admin (dengan kode unik). Payment gateway dapat ditambahkan kemudian.
 - Batas unggah: bukti bayar ≤ 3 MB, materi ≤ 8 MB.
